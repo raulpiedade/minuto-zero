@@ -837,8 +837,8 @@ function setStart(d){
 function primary(){
  if(period())return ''
  if(!a.value||a.time===4||a.time===0||a.kind>=3)return ''
- let order=a.time===3?([2,5].includes(a.dec)&&[1,2,3].includes(a.purpose)?'svepcx':'svpcx'):a.time===1?'sevidlp':'sevpudlcix'
- if(a.purpose===0||a.purpose===4||[1,4].includes(a.dec))order=order.replace('e','')+'e'
+ let order=a.time===3?([1,2,4,5].includes(a.dec)&&[1,2,3].includes(a.purpose)?'svepcx':'svpcx'):a.time===1?'sevidlp':'sevpudlcix'
+ if(a.purpose===0||a.purpose===4)order=order.replace('e','')+'e'
  if(a.time===1&&a.skip?.includes('i'))order='sevdpl'
  if(a.time===1&&a.skip?.includes('v')&&!special())order='i'
  if(a.time===1&&a.skip?.includes('i')&&(checks.i?.fault===0||checks.i?.predict===0))order=order.replace('d','')
