@@ -976,17 +976,72 @@ function deadline(){
  let both=life&&month&&month<=1000000&&f.urgent==='1'
  return note+(both?term(5)+' Outra hipótese · ':'')+term(life?10:5)+(both?' Fundamentar o enquadramento, sem escolher o prazo mais longo por conveniência.':'')+' Art. 9.º do DL 127/2012. A exceção exige validação e fundamentação.'
 }
+function recordField(name,label){
+ return field(name,label,null,'notes','area')+'<div class="paper"><b>'+label+'</b><br>'+esc(notes[name])+'</div>'
+}
+function recordFiscalization(k){
+ const d=a.start||'2026-12-27',v=a.value
+ const heading='<h3>Fiscalização prévia do Tribunal de Contas</h3>'
+ if(period()||!v||a.kind==null||a.kind>=3)return heading+'<p>Confirmar o valor, o regime temporal e a eventual sujeição a fiscalização prévia ou comunicação antes da execução.</p>'
+ let t='Aviso indicativo, com base no valor estimado e na data simulada. Confirmar o preço contratual, os contratos relacionados, o regime temporal efetivamente aplicável e as eventuais dispensas. '
+ if(k==='l')t+='Se o contrato estiver efetivamente abrangido pelo artigo 28.º da Lei de Bases da Proteção Civil, fica dispensado de visto prévio. Caso contrário, verificar o regime geral. '
+ if(d<'2027-03-18'){
+  if(v<75000000)t+='A estimativa isolada é inferior a 750 000 €. Confirmar o valor global dos contratos relacionados, cujo limiar é de 950 000 €. '
+  else t+='A estimativa atinge o limiar de 750 000 €. Confirmar se o contrato está sujeito a visto. '
+  if(v>95000000){
+   t+='Se o preço contratual for superior a 950 000 € e o contrato estiver sujeito a fiscalização prévia, não iniciar a execução antes do visto ou declaração de conformidade, salvo exceção legal confirmada. '
+   if(['i','d'].includes(k))t+='Para aplicar a exceção do ajuste direto por urgência imperiosa, confirmar os requisitos do artigo 45.º, n.º 5. '
+  }else if(v>=75000000)t+='Se estiver sujeito a visto, confirmar se pode iniciar a execução antes da decisão. '
+  if(v>=75000000)t+='Se o contrato estiver sujeito a visto, não efetuar pagamentos antes deste, nos termos aplicáveis. '
+  t+='Lei n.º 98/97, arts. 45.º, 46.º a 48.º. A partir de 18/03/2027, confirmar a aplicação da nova lei.'
+ }else{
+  if(special()&&[1,2,3].includes(a.purpose))t+='Confirmar se a intervenção beneficia da isenção prevista no artigo 54.º, n.º 1, alínea j), da Lei n.º 71/2026. '
+  if(v>=750000000)t+='A estimativa atinge o limiar geral de fiscalização prévia de 7 500 000 €. Se o contrato estiver sujeito a visto, não iniciar a execução antes da decisão final, salvo urgência imperiosa devidamente fundamentada ou outro regime legal aplicável, sem efeitos financeiros antecipados nos termos do artigo 58.º. '
+  else t+='A estimativa isolada é inferior ao limiar geral de visto de 7 500 000 €. '
+  if(v>95000000)t+='Se o valor contratual ultrapassar 950 000 €, confirmar a comunicação ao Tribunal de Contas antes da execução, mesmo quando haja isenção de visto. Nos projetos financiados ou cofinanciados por fundos europeus, o limiar de comunicação é de 7 500 000 € e não se aplicam os n.os 1 a 4 do artigo 58.º (artigo 55.º, n.º 3). '
+  else t+='Confirmar também o valor agregado das contratações para efeitos de comunicação ao Tribunal de Contas. '
+  t+='Lei n.º 71/2026, arts. 53.º a 56.º e 58.º.'
+ }
+ return heading+((d<'2027-03-18'?v>=75000000:v>95000000)?warn(t):'<p>'+t+'</p>')
+}
 function record(){
- let h=headline('Ficha de registo','Minuto Zero · Simulação municipal')+'<p>Utilizar dados fictícios e não incluir dados pessoais. A ficha permanece na página até esta ser recarregada ou fechada; pode ser impressa ou guardada em PDF.</p>'+summary(false)
+ const route=primary(),st=route?status(route):'',k=route&&!rejected(st)?route:''
+ const noNew=a.kind===3||a.prior?.includes(6)
+ const scope='rec_'+[k||'pendente',a.kind??'x',a.value??'x',a.time??'x',a.dec??'x',a.purpose??'x',(a.start||'2026-12-27').replaceAll('-','')].join('_')+'_'
+ const specific=(name,label)=>recordField(scope+name,label)
+ let h=headline('Ficha de registo','Minuto Zero · Simulação municipal')+'<p>Utilizar dados fictícios e não incluir dados pessoais. A ficha permanece na página até esta ser recarregada ou fechada; pode ser impressa ou guardada em PDF.</p><h3>1. Enquadramento da contratação</h3>'+summary(false)
  if(a.kind<3)h+='<p>Início simulado · '+(a.start||'2026-12-27').split('-').reverse().join('/')+'</p>'+ (period()?warn(period()):futureNotice())
- if(primary()){const k=primary(),st=status(k);h+='<h3>'+(rejected(st)?st:'Procedimento identificado')+'</h3><p>'+routeName(k)+' · '+label(k)+'</p>';if(edge(k))h+=warn(edgeNote)}
+ if(route){h+='<p><b>'+(rejected(st)?st:'Procedimento identificado')+'</b><br>'+routeName(route)+' · '+label(route)+'</p>';if(edge(route))h+=warn(edgeNote)}
+ else if(noNew)h+='<p>Não foi identificado um novo procedimento de contratação.</p>'
+ else h+='<p>Procedimento por confirmar.</p>'
  if(a.skip?.length)h+='<p>Vias postas de parte pelo utilizador · '+a.skip.map(routeName).join(', ')+'</p>'
  if(a.missing)h+='<p>Adjudicação e encomenda · '+reply('missing')+'</p>'
- h+='<h3>Registo dos factos</h3>'+warn(danger)
+ h+='<h3>2. Registo da necessidade</h3>'
+ if(a.time===1||a.time===0||a.purpose===0)h+=warn(danger)
  if(a.time===0)h+=warn('Reconstituir os atos prévios e a cronologia. Não antedatar.')
  if(a.dec===7)h+=warn('Regimes dependentes de declaração por confirmar.')
- for(let [k,t] of Object.entries({eventText:'O que aconteceu e onde',where:'Data e hora da ocorrência',object:'O que é necessário contratar',duration:'Prazo de execução necessário',chosen:'Valor estimado e procedimento escolhido',grounds:'Razões que justificam a urgência',supplier:'Empresa identificada e contacto (fictício)',supplierReason:'Razões da escolha da empresa',decision:'Quem autorizou a contratação, data e hora',expenseAuth:'Quem autorizou a despesa, data e hora',execution:'Data e hora do início da execução',cabimento:'N.º de cabimento',commitment:'N.º de compromisso',commitDate:'Data da assunção do compromisso',author:'Registo efetuado por'}))h+=field(k,t,null,'notes','area')+'<div class="paper"><b>'+t+'</b><br>'+esc(notes[k])+'</div>'
- h+='<h3>Requisitos do procedimento e da despesa</h3>'+(primary()&&!rejected(status(primary()))?'<p>'+condition(primary())+'</p>':'')+'<p>'+budget()+'</p>'+(fin.date?'<p>'+deadline()+'</p>':'')+'<p>Esta simulação é um apoio à análise. A decisão cabe ao órgão competente e deve ser fundamentada.</p><p>Data e assinatura __________________________________</p>'
+ for(const [name,title] of Object.entries({eventText:'O que aconteceu e onde',where:'Data e hora da ocorrência',object:'O que é necessário contratar',needGrounds:'Fundamentação da necessidade e do prazo',duration:'Prazo de execução necessário'}))h+=recordField(name,title)
+ if(!noNew){
+  if(k==='i')h+=specific('urgency','Fundamentação da urgência imperiosa')
+  if(k==='d')h+=specific('urgency','Fundamentação do recurso à presunção de urgência imperiosa')
+  if(k==='u')h+=specific('urgency','Fundamentação da urgência do concurso público')
+  if(['e','l'].includes(k))h+=specific('declaration','Ligação da contratação à declaração aplicável')
+  h+='<h3>3. Decisões e despesa</h3>'
+  if(!k)h+=specific('procedure','Procedimento efetivamente adotado, se conhecido')
+  for(const [name,title] of Object.entries({decision:'Quem decidiu contratar, data e hora',expenseAuth:'Quem autorizou a despesa, data e hora',cabimento:'N.º de cabimento',commitment:'N.º de compromisso',commitDate:'Data da assunção do compromisso'}))h+=specific(name,title)
+  if(['v','i','d','l','p','x'].includes(k)){
+   h+='<h3>Entidades convidadas</h3>'
+   h+=specific('invitees',['p','x'].includes(k)?'Entidades convidadas':'Empresa convidada (adjudicatário, após a adjudicação)')
+   h+=specific('inviteReason',['p','x'].includes(k)?'Fundamentação da escolha das entidades convidadas':'Fundamentação da escolha da empresa convidada')
+  }
+  h+='<h3>4. Adjudicação e execução</h3><p>'+(a.time===0?'Registar as decisões e datas reais, se conhecidas.':'Preencher posteriormente, na fase própria.')+'</p>'
+  if(!['v','i','d','l'].includes(k))h+=specific('awardee',['s','e'].includes(k)?'Fornecedor (após a adjudicação)':'Adjudicatário (após a adjudicação)')
+  h+=specific('contractPrice','Preço contratual, sem IVA (após a adjudicação)')
+  h+=specific('awardDecision',['s','e'].includes(k)?'Referência à adjudicação (fatura ou documento equivalente, se aplicável)':'Referência à decisão de adjudicação')
+  h+=specific('execution','Data e hora do início da execução')
+  h+='<h3>5. Requisitos do procedimento e da despesa</h3>'+(k?'<p>'+condition(k)+'</p>':'')+'<p>'+budget()+'</p>'+(fin.date?'<p>'+deadline()+'</p>':'')+recordFiscalization(k)
+ }
+ h+=recordField('author','Registo efetuado por')+'<p>Esta simulação é um apoio à análise. A decisão cabe ao órgão competente e deve ser fundamentada.</p><p>Data e assinatura __________________________________</p>'
  return h+'<div class="pair">'+btn('Voltar à síntese',"go('result')")+btn('Imprimir / Guardar PDF','printRecord()','solid')+'</div>'
 }
 function printRecord(){draw();window.print()}
