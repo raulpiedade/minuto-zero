@@ -694,6 +694,7 @@ function options(){
 }
 const danger='Se houver perigo para pessoas, ligar 112 e acionar a proteção civil. A contratação decorre em paralelo.'
 function actions(k){
+ const tempoConcurso='Confirmar se os prazos legais do procedimento permitem iniciar a execução do contrato em tempo útil.'
  const steps={
  s:'Confirmar o preço final e o fornecedor. Assegurar a autorização prévia da despesa e a adjudicação antes da execução.',
  v:'Confirmar o envio do convite, a receção da proposta e a adjudicação. Verificar se o artigo 95.º do CCP permite dispensar a redução do contrato a escrito.',
@@ -703,9 +704,9 @@ function actions(k){
  l:'Confirmar o despacho conjunto, a cobertura territorial e o prazo nele fixado, até dois anos. Registar a urgência.',
  p:'Verificar os três ou mais convidados, os documentos e o prazo real para receber e avaliar propostas.',
  x:'Identificar a alínea do art. 127.º-B e verificar os acumulados por entidade, o ano em curso e os dois anteriores. Confirmar o art. 161.º-B.',
- u:edge(k)?edgeNote:'Reservar pelo menos '+(works()?72:24)+' horas, integralmente em dias úteis, para receber propostas. Contar também com o tempo necessário para as avaliar, adjudicar e iniciar a execução.',
- c:'Prever o anúncio, os prazos, a adjudicação, a habilitação e a mobilização.'}
- return '<h3>Antes de iniciar</h3><p>'+steps[k]+' Confirmar competência, cobertura financeira, forma e fiscalização aplicáveis. Verificar os impedimentos gerais da entidade a contratar (art. 55.º do CCP).'+(works()&&!['s','e'].includes(k)?' Confirmar projeto de execução ou alternativa legal e peças da obra.':'')+(['s','e'].includes(k)?' Art. 129.º · máximo de três anos desde a adjudicação, sem prorrogação nem revisão de preço.':'')+'</p><h3>Após o início</h3><p>'+(k==='e'?'Se a execução imediata justificou o adiamento da formalização por escrito, concluir o registo até à emissão da primeira fatura ou até 30 dias após o início da execução, consoante o que ocorrer primeiro. Publicar no portal BASE se o preço contratual for igual ou superior a '+euro(works()?1000000:500000)+'. ':k==='l'?'Confirmar as comunicações à Administração Interna e às Finanças. ':'')+'Guardar a prova, verificar a publicidade aplicável antes de pagar e controlar os prazos financeiros.</p>'
+ u:(edge(k)?edgeNote:'Reservar pelo menos '+(works()?72:24)+' horas, integralmente em dias úteis, para receber propostas.')+' '+tempoConcurso,
+ c:tempoConcurso}
+ return '<h3>Antes de iniciar</h3><p>'+steps[k]+(['c','u'].includes(k)?'':' Confirmar competência, cobertura financeira, forma e fiscalização aplicáveis. Verificar os impedimentos gerais da entidade a contratar (art. 55.º do CCP).')+(works()&&!['s','e'].includes(k)?' Confirmar projeto de execução ou alternativa legal e peças da obra.':'')+(['s','e'].includes(k)?' Art. 129.º · máximo de três anos desde a adjudicação, sem prorrogação nem revisão de preço.':'')+'</p><h3>Após o início</h3><p>'+(k==='e'?'Se a execução imediata justificou o adiamento da formalização por escrito, concluir o registo até à emissão da primeira fatura ou até 30 dias após o início da execução, consoante o que ocorrer primeiro. Publicar no portal BASE se o preço contratual for igual ou superior a '+euro(works()?1000000:500000)+'. ':k==='l'?'Confirmar as comunicações à Administração Interna e às Finanças. ':'')+'Guardar a prova, verificar a publicidade aplicável antes de pagar e controlar os prazos financeiros.</p>'
 }
 function condition(k){
  const supplier='Confirmar as adjudicações anteriores, as prestações gratuitas e os demais impedimentos aplicáveis à empresa.'
